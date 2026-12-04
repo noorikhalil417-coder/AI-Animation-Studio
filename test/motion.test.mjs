@@ -1,0 +1,11 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {DEMO,validateInput,mouthAt,poseAt} from '../src/character/motion.mjs';
+test('demo duration and inputs',()=>assert.equal(validateInput(DEMO).durationInFrames,360));
+test('34.56 seconds at 60fps',()=>assert.equal(validateInput({durationSeconds:34.56}).durationInFrames,2074));
+test('duration limits',()=>{for(const durationSeconds of [0,61,NaN,Infinity,'6'])assert.throws(()=>validateInput({durationSeconds}));});
+test('local audio only',()=>{assert.equal(validateInput({durationSeconds:6,audioFile:'private/voice.mp3'}).audioFile,'private/voice.mp3');for(const audioFile of ['https://x/a.mp3','../voice.mp3','private/../voice.mp3','private/%2e%2e.wav','private/a.exe',null])assert.throws(()=>validateInput({durationSeconds:6,audioFile}));});
+test('cue boundaries and gaps',()=>{const cues=[{start:1,end:2,shape:'A'},{start:2,end:3,shape:'O'}];for(const [t,shape] of [[0,'rest'],[1,'A'],[1.99,'A'],[2,'O'],[3,'rest']])assert.equal(mouthAt(cues,t),shape);});
+test('reject overlap, invalid shape, out-of-bounds, malformed cue',()=>{for(const cues of [[{start:0,end:3,shape:'A'},{start:2,end:4,shape:'O'}],[{start:0,end:1,shape:'X'}],[{start:0,end:7,shape:'E'}],[null],{}])assert.throws(()=>validateInput({durationSeconds:6,cues}));});
+test('frame independent deterministic pose',()=>{const a=poseAt(96,60,DEMO.cues);poseAt(300,60,DEMO.cues);assert.deepEqual(a,poseAt(96,60,DEMO.cues));assert.ok(a.eyes<0.1);});
+test('pose remains bounded and moves across 360 frames',()=>{const a=poseAt(0,60,DEMO.cues);const b=poseAt(60,60,DEMO.cues);assert.notEqual(a.arm,b.arm);for(let f=0;f<360;f++){const p=poseAt(f,60,DEMO.cues);assert.ok(Math.abs(p.head)<=3&&p.eyes>=0.05&&p.eyes<=1&&p.camera>=1&&p.camera<=1.05);}});

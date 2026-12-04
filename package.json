@@ -1,6 +1,6 @@
 {
   "name": "ai-animation-studio",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "private": true,
   "type": "module",
   "engines": {
@@ -11,7 +11,9 @@
     "test": "node --test",
     "compositions": "remotion compositions src/index.jsx",
     "render:smoke": "remotion render src/index.jsx StudioSmoke out/smoke.mp4 --codec=h264 --concurrency=2",
-    "verify:smoke": "node scripts/verify-video.mjs"
+    "verify:smoke": "node scripts/verify-video.mjs",
+    "render:character": "remotion render src/index.jsx CharacterDemo out/character.mp4 --codec=h264 --concurrency=2",
+    "verify:character": "node scripts/verify-character.mjs"
   },
   "dependencies": {
     "@remotion/cli": "4.0.545",

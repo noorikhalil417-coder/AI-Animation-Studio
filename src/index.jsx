@@ -1,6 +1,8 @@
 import React from 'react';
 import {registerRoot, Composition, AbsoluteFill, useCurrentFrame, interpolate, spring, useVideoConfig} from 'remotion';
 import {VIDEO} from './timing.mjs';
+import {CharacterDemo} from './character/Character.jsx';
+import {DEMO, validateInput} from './character/motion.mjs';
 
 function StudioSmoke() {
   const frame = useCurrentFrame();
@@ -18,6 +20,9 @@ function StudioSmoke() {
   </AbsoluteFill>;
 }
 function Root() {
-  return <Composition id="StudioSmoke" component={StudioSmoke} width={VIDEO.width} height={VIDEO.height} fps={VIDEO.fps} durationInFrames={VIDEO.smokeFrames} />;
+  return <>
+    <Composition id="StudioSmoke" component={StudioSmoke} width={VIDEO.width} height={VIDEO.height} fps={VIDEO.fps} durationInFrames={VIDEO.smokeFrames} />
+    <Composition id="CharacterDemo" component={CharacterDemo} width={VIDEO.width} height={VIDEO.height} fps={VIDEO.fps} durationInFrames={360} defaultProps={DEMO} calculateMetadata={({props})=>({durationInFrames:validateInput(props).durationInFrames})}/>
+  </>;
 }
 registerRoot(Root);
