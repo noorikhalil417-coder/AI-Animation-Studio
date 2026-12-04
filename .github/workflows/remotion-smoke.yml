@@ -2,13 +2,13 @@ name: Remotion smoke test
 on:
   workflow_dispatch:
   pull_request:
-    branches: [main, phase2/remotion-foundation]
+    branches: [main, phase2/remotion-foundation, phase3/character-engine]
 permissions:
   contents: read
 jobs:
   smoke:
     runs-on: ubuntu-24.04
-    timeout-minutes: 20
+    timeout-minutes: 35
     steps:
       - uses: actions/checkout@v4
         with:
@@ -32,6 +32,8 @@ jobs:
           printf '%s' '{"audioFile":"private/test.wav"}' > /tmp/character-props.json
       - run: npm run render:character -- --props=/tmp/character-props.json
       - run: npm run verify:character
+      - run: npm run render:three -- --props=/tmp/character-props.json
+      - run: npm run verify:three
       - uses: actions/upload-artifact@v4
         with:
           name: remotion-smoke
@@ -42,6 +44,12 @@ jobs:
         with:
           name: character-demo
           path: out/character.mp4
+          if-no-files-found: error
+          retention-days: 7
+      - uses: actions/upload-artifact@v4
+        with:
+          name: teacher-3d
+          path: out/teacher3d.mp4
           if-no-files-found: error
           retention-days: 7
       - uses: actions/upload-artifact@v4
