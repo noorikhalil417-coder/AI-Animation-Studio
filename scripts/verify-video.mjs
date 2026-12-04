@@ -1,0 +1,15 @@
+import {execFileSync} from 'node:child_process';
+import assert from 'node:assert/strict';
+import {VIDEO} from '../src/timing.mjs';
+const file = 'out/smoke.mp4';
+const metadata = JSON.parse(execFileSync('ffprobe', ['-v','error','-select_streams','v:0','-count_frames','-show_streams','-of','json',file], {encoding:'utf8'}));
+const stream = metadata.streams[0];
+assert.ok(stream, 'Missing video stream');
+assert.equal(stream.codec_name, 'h264');
+assert.equal(stream.width, VIDEO.width);
+assert.equal(stream.height, VIDEO.height);
+const [num, den] = stream.avg_frame_rate.split('/').map(Number);
+assert.equal(num/den, VIDEO.fps);
+assert.equal(Number(stream.nb_read_frames), VIDEO.smokeFrames);
+execFileSync('ffmpeg',['-v','error','-xerror','-i',file,'-f','null','-'],{stdio:'inherit'});
+console.log('Verified full decode, H.264, 1080x1920, 60 FPS, 180 frames.');

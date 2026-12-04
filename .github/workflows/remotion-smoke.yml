@@ -1,0 +1,33 @@
+name: Remotion smoke test
+on:
+  workflow_dispatch:
+  pull_request:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  smoke:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+      - name: Install dependencies
+        run: |
+          if [ -f package-lock.json ]; then npm ci; else npm install --no-audit --no-fund; fi
+      - name: Install FFmpeg
+        run: sudo apt-get update && sudo apt-get install -y ffmpeg
+      - run: npm test
+      - run: npm run compositions
+      - run: npm run render:smoke
+      - run: npm run verify:smoke
+      - uses: actions/upload-artifact@v4
+        with:
+          name: remotion-smoke
+          path: out/smoke.mp4
+          if-no-files-found: error
+          retention-days: 7

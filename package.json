@@ -1,0 +1,22 @@
+{
+  "name": "ai-animation-studio",
+  "version": "0.2.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22 <23"
+  },
+  "scripts": {
+    "dev": "remotion studio src/index.jsx --no-open",
+    "test": "node --test",
+    "compositions": "remotion compositions src/index.jsx",
+    "render:smoke": "remotion render src/index.jsx StudioSmoke out/smoke.mp4 --codec=h264 --concurrency=2",
+    "verify:smoke": "node scripts/verify-video.mjs"
+  },
+  "dependencies": {
+    "@remotion/cli": "4.0.545",
+    "remotion": "4.0.545",
+    "react": "19.2.0",
+    "react-dom": "19.2.0"
+  }
+}
