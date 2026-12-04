@@ -1,0 +1,11 @@
+import {execFileSync} from 'node:child_process';
+import assert from 'node:assert/strict';
+const file='out/character.mp4';
+const {streams}=JSON.parse(execFileSync('ffprobe',['-v','error','-count_frames','-show_streams','-of','json',file],{encoding:'utf8'}));
+const v=streams.find(s=>s.codec_type==='video'),a=streams.find(s=>s.codec_type==='audio');
+assert.ok(v&&a,'Expected video and synthetic test audio');
+assert.equal(v.codec_name,'h264');assert.equal(v.width,1080);assert.equal(v.height,1920);
+const [n,d]=v.avg_frame_rate.split('/').map(Number);assert.equal(n/d,60);assert.equal(Number(v.nb_read_frames),360);
+assert.equal(a.codec_name,'aac');assert.ok(Math.abs(Number(a.duration)-6)<0.15);
+execFileSync('ffmpeg',['-v','error','-xerror','-i',file,'-f','null','-'],{stdio:'inherit'});
+console.log('Character MP4 full decode, 360 frames, AAC audio verified');
