@@ -1,6 +1,6 @@
 {
   "name": "ai-animation-studio",
-  "version": "0.6.0",
+  "version": "0.7.0",
   "private": true,
   "type": "module",
   "engines": {
@@ -20,7 +20,10 @@
     "studio:import": "node scripts/import-model.mjs",
     "render:model": "remotion render src/index.jsx ModelPreview out/model.mp4 --codec=h264 --gl=swangle --concurrency=1",
     "verify:model": "node scripts/verify-model.mjs",
-    "studio:catalog": "node scripts/catalog.mjs"
+    "studio:catalog": "node scripts/catalog.mjs",
+    "voice:prepare": "node scripts/prepare-voice.mjs",
+    "render:motion": "remotion render src/index.jsx MotionLab out/motion-lab.mp4 --codec=h264 --gl=swangle --concurrency=1",
+    "verify:motion": "node scripts/verify-motion.mjs"
   },
   "dependencies": {
     "@remotion/cli": "4.0.545",

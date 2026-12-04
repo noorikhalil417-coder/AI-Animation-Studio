@@ -2,6 +2,8 @@ import React from 'react';
 import {registerRoot, Composition, AbsoluteFill, useCurrentFrame, interpolate, spring, useVideoConfig} from 'remotion';
 import {Teacher3D} from './three/Teacher3D.jsx';
 import {ModelPreview} from './studio/ModelPreview.jsx';
+import {MotionLab} from './motion-lab/MotionLab.jsx';
+import {LAB_DEMO,validatePerformance} from './motion-lab/timeline.mjs';
 import {VIDEO} from './timing.mjs';
 import {CharacterDemo} from './character/Character.jsx';
 import {DEMO, validateInput} from './character/motion.mjs';
@@ -25,6 +27,7 @@ function Root() {
   return <>
     <Composition id="StudioSmoke" component={StudioSmoke} width={VIDEO.width} height={VIDEO.height} fps={VIDEO.fps} durationInFrames={VIDEO.smokeFrames} />
     <Composition id="ModelPreview" component={ModelPreview} width={VIDEO.width} height={VIDEO.height} fps={VIDEO.fps} durationInFrames={120} defaultProps={{modelFile:"private/models/demo.glb",animationIndex:0}} />
+    <Composition id="MotionLab" component={MotionLab} width={VIDEO.width} height={VIDEO.height} fps={VIDEO.fps} durationInFrames={360} defaultProps={LAB_DEMO} calculateMetadata={({props})=>({durationInFrames:validatePerformance(props).durationInFrames})}/>
     <Composition id="Teacher3D" component={Teacher3D} width={VIDEO.width} height={VIDEO.height} fps={VIDEO.fps} durationInFrames={360} defaultProps={DEMO} calculateMetadata={({props})=>({durationInFrames:validateInput(props).durationInFrames})}/>
     <Composition id="CharacterDemo" component={CharacterDemo} width={VIDEO.width} height={VIDEO.height} fps={VIDEO.fps} durationInFrames={360} defaultProps={DEMO} calculateMetadata={({props})=>({durationInFrames:validateInput(props).durationInFrames})}/>
   </>;

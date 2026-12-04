@@ -10,16 +10,28 @@ function Ball({position,scale,color,rotation=[0,0,0]}){
 function Box({position,scale,color}){
  return <mesh position={position} scale={scale} castShadow receiveShadow><boxGeometry args={[1,1,1]}/><meshStandardMaterial color={color} roughness={0.85}/></mesh>;
 }
-function Arm({side,angle}){
+function DetailedHand({side,hand}){
+ const curl=hand.fingerCurl;
+ return <group position={[0,-0.43,0.04]} rotation={[hand.wrist,0,0]}>
+  <Ball position={[0,-0.08,0]} scale={[0.14,0.15,0.075]} color={skin}/>
+  {[0,1,2,3].map(i=>{const bend=i===0?curl*(1-hand.point):curl;return <group key={i} position={[side*(0.092-i*0.058),-0.19,0]} rotation={[bend*1.25,0,0]}><Ball position={[0,-0.055,0]} scale={[0.028,0.071,0.028]} color={skin}/><group position={[0,-0.105,0]} rotation={[bend*0.8,0,0]}><Ball position={[0,-0.044,0]} scale={[0.025,0.057,0.025]} color={skin}/></group></group>;})}
+  <group position={[side*0.13,-0.055,0]} rotation={[0,0,side*0.7]}><Ball position={[side*0.045,-0.04,0]} scale={[0.05,0.09,0.042]} color={skin}/></group>
+ </group>;
+}
+function Arm({side,angle,hand}){
+ if(hand)return <group position={[side*0.56,1.05,0]} rotation={[0,0,side*angle]}>
+  <mesh position={[0,-0.25,0]} castShadow><capsuleGeometry args={[0.17,0.38,5,12]}/><meshStandardMaterial color={tunic}/></mesh>
+  <group position={[0,-0.49,0]} rotation={[-hand.elbow,0,side*0.12]}><mesh position={[0,-0.2,0]} castShadow><capsuleGeometry args={[0.13,0.32,5,12]}/><meshStandardMaterial color={tunic}/></mesh><DetailedHand side={side} hand={hand}/></group>
+ </group>;
  return <group position={[side*0.56,1.05,0]} rotation={[0,0,side*angle]}>
   <mesh position={[side*0.13,-0.43,0]} castShadow><capsuleGeometry args={[0.19,0.65,5,12]}/><meshStandardMaterial color={tunic}/></mesh>
   <Ball position={[side*0.13,-0.91,0.02]} scale={[0.16,0.23,0.14]} color={skin}/>
  </group>;
 }
-function Teacher({pose}){
+export function Teacher({pose}){
  return <group position={[0,pose.bodyY,0]}>
   {[-1,1].map(s=><group key={s}><Ball position={[s*0.25,-0.22,0]} scale={[0.22,0.71,0.23]} color={tunic}/><Ball position={[s*0.25,-0.85,0.12]} scale={[0.25,0.15,0.38]} color="#342828"/></group>)}
-  <Arm side={-1} angle={0.15}/><Arm side={1} angle={pose.armRoll}/>
+  <Arm side={-1} angle={0.15}/><Arm side={1} angle={pose.armRoll} hand={pose.hand}/>
   <Ball position={[0,0.73,0]} scale={[0.67,0.94,0.38]} color={tunic}/>
   {[-1,1].map(s=><Ball key={s} position={[s*0.29,0.73,0.29]} scale={[0.28,0.79,0.17]} color={vest}/>)}
   <Ball position={[0,1.61,0]} scale={[0.19,0.29,0.19]} color={skin}/>
@@ -37,12 +49,14 @@ function Teacher({pose}){
    <Ball position={[0,-0.04,0.51]} scale={[0.105,0.17,0.15]} color={skin}/>
    <Ball position={[0,-0.39,0.20]} scale={[0.45,0.39,0.36]} color={beard}/>
    <Ball position={[0,-0.28,0.535]} scale={[pose.mouth[0],pose.mouth[1],0.035]} color="#592c29"/>
+   {pose.face?.lipBite>0.3?<Ball position={[0,-0.25,0.565]} scale={[0.10,0.022,0.018]} color="#fff4e6"/>:null}
+   {pose.face?.tongueUp>0.3?<Ball position={[0,-0.29,0.569]} scale={[0.045,0.021,0.016]} color="#c47270"/>:null}
    <mesh position={[0,0.49,0]} castShadow><cylinderGeometry args={[0.55,0.58,0.19,32]}/><meshStandardMaterial color={cap} roughness={1}/></mesh>
    <Ball position={[0,0.60,0]} scale={[0.52,0.15,0.48]} color={cap}/>
   </group>
  </group>;
 }
-function Classroom(){
+export function Classroom(){
  return <>
   <color attach="background" args={['#20333b']}/>
   <ambientLight intensity={0.65}/>
