@@ -1,0 +1,40 @@
+[
+  {
+    "id": "prs-roshan",
+    "language": "prs",
+    "text": "روشن",
+    "author": "Babr",
+    "license": "CC0-1.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Fa-afg-روشن.ogg",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/9/96/Fa-afg-%D8%B1%D9%88%D8%B4%D9%86.ogg",
+    "sha1": "5067ab9266e045aee4d6a5441c1c5a87bc08f318"
+  },
+  {
+    "id": "prs-qalb",
+    "language": "prs",
+    "text": "قلب",
+    "author": "Babr",
+    "license": "CC0-1.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Fa-قلب.ogg",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/5/50/Fa-%D9%82%D9%84%D8%A8.ogg",
+    "sha1": "52d47b1c74155c1041b4ae337d8b34d77143b0ba"
+  },
+  {
+    "id": "ps-comb",
+    "language": "ps",
+    "text": "comb (Pashto pronunciation)",
+    "author": "Adjutor101",
+    "license": "CC-BY-SA-4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Comb-Pashto.ogg",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/5/5f/Comb-Pashto.ogg"
+  },
+  {
+    "id": "ps-madan",
+    "language": "ps",
+    "text": "معدن",
+    "author": "Adjutor101",
+    "license": "CC-BY-SA-4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:معدن-pashto.ogg",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/5/52/%D9%85%D8%B9%D8%AF%D9%86-pashto.ogg"
+  }
+]
