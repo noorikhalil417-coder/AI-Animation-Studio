@@ -29,6 +29,9 @@ function Arm({side,angle,hand}){
  </group>;
 }
 export function Teacher({pose}){
+ const e=pose.expression??{},g=pose.gaze??{x:0,y:0};
+ const browY=0.24+0.075*(e.browRaise??0)+0.04*(e.browInnerUp??0)-0.055*(e.browLower??0);
+ const browAngle=0.1-0.55*(e.browInnerUp??0)+0.55*(e.browLower??0);
  return <group position={[0,pose.bodyY,0]}>
   {[-1,1].map(s=><group key={s}><Ball position={[s*0.25,-0.22,0]} scale={[0.22,0.71,0.23]} color={tunic}/><Ball position={[s*0.25,-0.85,0.12]} scale={[0.25,0.15,0.38]} color="#342828"/></group>)}
   <Arm side={-1} angle={0.15}/><Arm side={1} angle={pose.armRoll} hand={pose.hand}/>
@@ -41,14 +44,16 @@ export function Teacher({pose}){
     <Ball position={[s*0.53,-0.02,0]} scale={[0.13,0.21,0.13]} color={skin}/>
     <group position={[s*0.22,0.08,0.43]} scale={[1,pose.blink,1]}>
      <Ball position={[0,0,0]} scale={[0.13,0.095,0.075]} color="#fff4e6"/>
-     <Ball position={[0,0,0.063]} scale={[0.053,0.055,0.027]} color="#392a25"/>
+     <Ball position={[0.05*g.x,0.027*g.y,0.063]} scale={[0.053,0.055,0.027]} color="#392a25"/>
     </group>
-    <Ball position={[s*0.22,0.24,0.43]} scale={[0.145,0.038,0.047]} color="#77716b" rotation={[0,0,s*0.1]}/>
+    <Ball position={[s*0.22,browY,0.43]} scale={[0.145,0.038,0.047]} color="#77716b" rotation={[0,0,s*browAngle]}/>
+    {pose.expression?<Ball position={[s*0.36,-0.095+0.035*(e.cheekRaise??0),0.34]} scale={[0.14,0.075+0.025*(e.cheekRaise??0),0.11]} color={skin}/>:null}
     <Ball position={[s*0.19,-0.19,0.42]} scale={[0.23,0.11,0.11]} color={beard} rotation={[0,0,s*0.12]}/>
    </group>)}
    <Ball position={[0,-0.04,0.51]} scale={[0.105,0.17,0.15]} color={skin}/>
    <Ball position={[0,-0.39,0.20]} scale={[0.45,0.39,0.36]} color={beard}/>
    <Ball position={[0,-0.28,0.535]} scale={[pose.mouth[0],pose.mouth[1],0.035]} color="#592c29"/>
+   {pose.expression?[-1,1].map(s=>{const smile=e.smile??0,frown=e.frown??0;return <Ball key={s} position={[s*(pose.mouth[0]+0.012),-0.28+0.065*(smile-frown),0.53]} rotation={[0,0,s*(smile-frown)*0.45]} scale={[0.015+0.045*Math.max(smile,frown),0.012,0.02]} color="#592c29"/>;}):null}
    {pose.face?.lipBite>0.3?<Ball position={[0,-0.25,0.565]} scale={[0.10,0.022,0.018]} color="#fff4e6"/>:null}
    {pose.face?.tongueUp>0.3?<Ball position={[0,-0.29,0.569]} scale={[0.045,0.021,0.016]} color="#c47270"/>:null}
    <mesh position={[0,0.49,0]} castShadow><cylinderGeometry args={[0.55,0.58,0.19,32]}/><meshStandardMaterial color={cap} roughness={1}/></mesh>

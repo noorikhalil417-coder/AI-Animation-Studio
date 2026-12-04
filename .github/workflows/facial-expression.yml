@@ -1,0 +1,39 @@
+name: Facial expression and speech isolation
+on:
+  pull_request:
+    branches: [main, phase8/voice-automation-quality]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  face:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+      - run: npm install --no-audit --no-fund
+      - run: sudo apt-get update && sudo apt-get install -y ffmpeg
+      - run: npm run studio:fixtures
+      - run: npm test
+      - name: Synthetic audio for render only
+        run: |
+          mkdir -p public/private
+          ffmpeg -v error -f lavfi -i sine=frequency=440:sample_rate=48000:duration=6 -af volume=0.1 public/private/face.wav
+          sha256sum public/private/face.wav > /tmp/face.sha
+          printf '%s' '{"audioFile":"private/face.wav"}' > /tmp/face-props.json
+      - run: npm run render:face -- --props=/tmp/face-props.json
+      - run: npm run verify:face
+      - run: sha256sum -c /tmp/face.sha
+      - uses: actions/upload-artifact@v4
+        with:
+          name: facial-lab
+          path: |
+            out/facial-lab.mp4
+            package-lock.json
+          if-no-files-found: error
+          retention-days: 7
