@@ -1,5 +1,5 @@
 export function modelPath(value){
- if(typeof value!=='string'||!/^private\/models\/(?:[a-f0-9]{64}|demo)\.(?:glb|gltf)$/.test(value))throw new Error('Invalid local model path');
+ if(typeof value!=='string'||!/^private\/models\/(?:[a-f0-9]{64}|demo|rigged-demo)\.(?:glb|gltf)$/.test(value))throw new Error('Invalid local model path');
  return value;
 }
 export function clipTime(frame,fps,duration){

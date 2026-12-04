@@ -36,3 +36,17 @@ Phase 4 render and Phase 5 preflight passed CI. This draft adds official Khronos
 After npm install, run npm run studio:fixtures before npm test or opening Studio. The original fixture is a CC0 geometric object, not a character. For local imports, supply an independently verified rights JSON (license, creator, source, evidence, commercialUseConfirmed and attribution if required) to npm run studio:import -- MODEL RIGHTS.json. Save the printed JSON as props and render with npm run render:model -- --props=/path/to/props.json. Do not expose the workspace publicly or commit private assets.
 
 CI checks both real binary GLB and embedded JSON glTF fixtures at 1080x1920, 60 FPS, plus validation and animation timing. No new paid service. Dependency lockfile, audit, textured model decoder isolation, visual inspection and actual rigged character tests remain release gates. The validator is a format check, not a security guarantee.
+
+## Phase 6 — textured skeletal preview and catalog
+
+The phase 5b GLB and glTF render and verification steps passed. This draft enables a limited subset of embedded 8-bit non-interlaced RGB/RGBA PNG textures, max 2048px per side, 16 images and 16M aggregate pixels; no JPEG, WebP, external resources or glTF extensions. It checks PNG headers, allowed chunks and size, not full decompression security. Khronos validation and browser decoding still apply. Use only locally approved assets; an isolated decoder/worker, CPU/GPU/memory limits, authentication and private storage are mandatory before any public upload. Do not expose Remotion Studio or commit customer files.
+
+SkeletonUtils.clone creates independent skeletons for preview; embedded skeletal animation is sampled by frame. No universal retargeting, custom bone editor or facial morph mapping yet. Original CC0 two-joint textured panel fixtures exercise skin deformation in both GLB and glTF, not human animation quality. CI renders and validates both, and checks local import/catalog. Run npm run studio:fixtures before tests. Run npm run studio:catalog to list locally imported, content-addressed characters and commercial provenance.
+
+### Free-first production asset sourcing
+- MakeHuman / MPFB: https://static.makehumancommunity.org/about/license.html — core assets CC0, MPFB code GPL. Third-party clothing and assets have separate terms.
+- Blender Rigify: https://docs.blender.org/manual/en/latest/addons/rigify/index.html — rig authoring.
+- Poly Haven: https://polyhaven.com/license — CC0 textures and environments.
+- Three.js SkeletonUtils: https://threejs.org/docs/pages/module-SkeletonUtils.html — skinned clone support.
+
+Proposed catalog slots: Afghan teacher, young adult, comedy character, merchant, family, student. These are design briefs only; no human model has been downloaded or licensed individually. Build each in Blender, verify all component rights, export self-contained GLB with standard PNG and baked clips, then import locally. No new paid service or dependency. Lockfile, dependency audit, human-rig tests, visual review and render cost remain release gates.

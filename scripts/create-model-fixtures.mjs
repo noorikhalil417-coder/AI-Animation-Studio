@@ -15,3 +15,5 @@ const glb=Buffer.alloc(28+padded.length+binary.length);glb.writeUInt32LE(0x46546
 await writeFile(dir+'/demo.glb',glb);
 doc.buffers[0].uri='data:application/octet-stream;base64,'+binary.toString('base64');
 await writeFile(dir+'/demo.gltf',JSON.stringify(doc));
+
+await import('./create-rigged-fixtures.mjs');

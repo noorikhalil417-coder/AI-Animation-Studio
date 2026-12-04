@@ -1,14 +1,14 @@
 name: GLB and glTF model preview
 on:
   pull_request:
-    branches: [main, phase5/character-studio]
+    branches: [main, phase5/character-studio, phase5/gltf-loader]
   workflow_dispatch:
 permissions:
   contents: read
 jobs:
   preview:
     runs-on: ubuntu-24.04
-    timeout-minutes: 30
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
         with:
@@ -28,12 +28,27 @@ jobs:
           printf '%s' '{"modelFile":"private/models/demo.gltf","animationIndex":0}' > /tmp/gltf-props.json
           npx --no-install remotion render src/index.jsx ModelPreview out/model-gltf.mp4 --codec=h264 --gl=swangle --concurrency=1 --props=/tmp/gltf-props.json
       - run: npm run verify:model -- out/model-gltf.mp4
+      - name: Render textured skinned GLB and glTF
+        run: |
+          for ext in glb gltf; do
+            printf '{"modelFile":"private/models/rigged-demo.%s","animationIndex":0}' "$ext" > /tmp/rigged-props.json
+            npx --no-install remotion render src/index.jsx ModelPreview "out/rigged-$ext.mp4" --codec=h264 --gl=swangle --concurrency=1 --props=/tmp/rigged-props.json
+            npm run verify:model -- "out/rigged-$ext.mp4"
+          done
+      - name: Test local import and catalog
+        run: |
+          printf '%s' '{"license":"CC0-1.0","creator":"Studio","source":"original fixture","evidence":"fixture declaration","commercialUseConfirmed":true}' > /tmp/rights.json
+          npm run studio:import -- public/private/models/rigged-demo.glb /tmp/rights.json
+          node scripts/catalog.mjs > /tmp/catalog.json
+          node -e "const c=require('/tmp/catalog.json'); if(c.length!==1||c[0].skins!==1||c[0].images!==1) process.exit(1)"
       - uses: actions/upload-artifact@v4
         with:
           name: model-preview
           path: |
             out/model.mp4
             out/model-gltf.mp4
+            out/rigged-glb.mp4
+            out/rigged-gltf.mp4
             package-lock.json
           if-no-files-found: error
           retention-days: 7

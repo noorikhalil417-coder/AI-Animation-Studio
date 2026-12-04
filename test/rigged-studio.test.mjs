@@ -1,0 +1,11 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {readFile} from 'node:fs/promises';
+import {validateModel} from '../src/studio/model-policy.mjs';
+import {pngInfo,checkTextures} from '../src/studio/texture-policy.mjs';
+import {catalogEntry} from '../src/studio/catalog.mjs';
+const fixture=async ext=>readFile('public/private/models/rigged-demo.'+ext);
+test('textured two-joint fixtures pass Khronos validation in both formats',async()=>{for(const ext of ['glb','gltf']){const a=await validateModel('rigged-demo.'+ext,await fixture(ext));assert.equal(a.skins,1);assert.equal(a.images,1);assert.equal(a.texturePixels,4);assert.deepEqual(a.animations,['Bend']);}});
+test('reject oversized PNG, truncated PNG, and external image data',async()=>{const doc=JSON.parse(await fixture('gltf')),png=Buffer.from(doc.images[0].uri.split(',')[1],'base64');assert.equal(pngInfo(png).width,2);const bad=Buffer.from(png);bad.writeUInt32BE(4096,16);assert.throws(()=>pngInfo(bad));assert.throws(()=>pngInfo(png.subarray(0,33)));assert.throws(()=>checkTextures({images:[{uri:'https://example.com/image.png'}]},null));});
+test('reject excessive joints',async()=>{const doc=JSON.parse(await fixture('gltf'));doc.skins[0].joints=Array(129).fill(0);await assert.rejects(validateModel('rigged-demo.gltf',Buffer.from(JSON.stringify(doc))),/joint budget/);});
+test('catalog retains verified commercial provenance and model fingerprint',async()=>{const asset=await validateModel('rigged-demo.glb',await fixture('glb')),rights={license:'CC0-1.0',creator:'Studio',source:'original fixture',evidence:'fixture declaration',commercialUseConfirmed:true};const r=catalogEntry({asset,rights});assert.equal(r.id,asset.sha256);assert.equal(r.skins,1);assert.equal(r.images,1);assert.throws(()=>catalogEntry({asset,rights:{...rights,commercialUseConfirmed:false}}));});
