@@ -1,0 +1,49 @@
+name: Voice automation and quality gates
+on:
+  pull_request:
+    branches: [main, phase7/rhubarb-benchmark]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  automation:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+      - run: node --test test/motion-lab.test.mjs test/rhubarb-benchmark.test.mjs test/voice-quality.test.mjs
+      - run: sudo apt-get update && sudo apt-get install -y ffmpeg unzip
+      - name: Fetch observed and pinned Rhubarb archive
+        run: |
+          set -euo pipefail
+          archive="$RUNNER_TEMP/rhubarb.zip"
+          curl --fail --silent --show-error --location --proto '=https' --proto-redir '=https' --max-time 120 --max-filesize 150000000 --output "$archive" https://github.com/DanielSWolf/rhubarb-lip-sync/releases/download/v1.14.0/Rhubarb-Lip-Sync-1.14.0-Linux.zip
+          echo "a9a9074862cff47b2d59b8bf399a678a3b0b74f9452ad6ad94cb292913dd8667  $archive" | sha256sum -c -
+          unzip -q "$archive" -d "$RUNNER_TEMP/rhubarb"
+          binary="$(find "$RUNNER_TEMP/rhubarb" -type f -name rhubarb -print -quit)"
+          test -n "$binary"
+          chmod +x "$binary"
+          "$binary" --version
+          echo "RHUBARB_PATH=$binary" >> "$GITHUB_ENV"
+      - name: Automatic alignment from real public speech
+        run: |
+          set -euo pipefail
+          mkdir -p public/private out/voice-automation
+          curl --fail --silent --show-error --proto '=https' --max-time 60 --max-filesize 1048576 --user-agent 'AIAnimationStudioResearch/0.1 (public pronunciation benchmark; github.com/noorikhalil417-coder/AI-Animation-Studio)' --output "$RUNNER_TEMP/roshan.ogg" 'https://upload.wikimedia.org/wikipedia/commons/9/96/Fa-afg-%D8%B1%D9%88%D8%B4%D9%86.ogg'
+          echo "f168b2330f5f4668d348c617cde52cd103f2fc2ab34a6718d9eeb5e6fb47df99  $RUNNER_TEMP/roshan.ogg" | sha256sum -c -
+          ffmpeg -v error -i "$RUNNER_TEMP/roshan.ogg" -af 'adelay=300:all=1,apad=pad_dur=0.3' -ac 1 -ar 16000 -c:a pcm_s16le public/private/roshan.wav
+          sha256sum public/private/roshan.wav > "$RUNNER_TEMP/source.sha"
+          node scripts/auto-voice.mjs private/roshan.wav prs > out/voice-automation/roshan-props.json
+          sha256sum -c "$RUNNER_TEMP/source.sha"
+          node -e "const p=require('./out/voice-automation/roshan-props.json');if(p.mouthCues.length<2||p.language!=='prs'||p.gestureCues.length!==0)process.exit(1)"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: voice-automation-pilot
+          path: out/voice-automation/roshan-props.json
+          if-no-files-found: error
+          retention-days: 7
