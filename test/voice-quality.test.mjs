@@ -1,0 +1,12 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {evaluatePerformance,predictedEvents} from '../src/motion-lab/quality.mjs';
+const p={durationSeconds:6,language:'prs',audioFile:'private/voice.wav',mouthCues:[{start:0,end:0.5,shape:'X'},{start:0.5,end:0.7,shape:'A'},{start:0.7,end:1,shape:'D'},{start:1,end:1.2,shape:'E'},{start:1.2,end:1.5,shape:'F'},{start:1.5,end:2,shape:'X'}],gestureCues:[]};
+const ref=events=>({language:'prs',durationSeconds:6,reviewer:'test fixture',reviewed:true,events});
+test('adjacent equivalent visemes collapse into a single onset',()=>{assert.equal(predictedEvents(p).filter(e=>e.type==='rounded').length,1);});
+test('perfect landmark match gives zero error, no quality claim for tiny sample',()=>{const r=evaluatePerformance(p,ref(predictedEvents(p)));assert.equal(r.recall,1);assert.equal(r.precision,1);assert.equal(r.p95ErrorMs,0);assert.equal(r.passesPilotThreshold,false);});
+test('detect timing offsets and missed closures',()=>{const r=evaluatePerformance(p,ref([{type:'closure',time:0.54},{type:'wide',time:0.75},{type:'closure',time:3}]));assert.equal(r.matchedCount,2);assert.equal(r.missedCount,1);assert.equal(r.closureRecall,0.5);assert.equal(r.p95ErrorMs,50);});
+test('one prediction cannot satisfy two annotations',()=>{const r=evaluatePerformance(p,ref([{type:'closure',time:0.46},{type:'closure',time:0.51}]));assert.equal(r.matchedCount,1);assert.equal(r.p95ErrorMs,10);});
+test('reports unmatched predictions and null timing when no matches',()=>{const r=evaluatePerformance(p,ref([{type:'closure',time:5}]));assert.equal(r.matchedCount,0);assert.equal(r.p95ErrorMs,null);assert.equal(r.falsePositiveCount,5);});
+test('reject language mismatch, unreviewed and unordered annotations',()=>{for(const r of [{...ref([]),language:'ps'},{...ref([]),reviewed:false},ref([{type:'wide',time:2},{type:'rest',time:1}])])assert.throws(()=>evaluatePerformance(p,r));});
+test('requires sufficient reference count and closure coverage for pilot threshold',()=>{const mouthCues=Array.from({length:12},(_,i)=>({start:i/4,end:(i+1)/4,shape:i%2?'D':'A'}));const q={...p,mouthCues};assert.equal(evaluatePerformance(q,ref(predictedEvents(q))).passesPilotThreshold,true);});
