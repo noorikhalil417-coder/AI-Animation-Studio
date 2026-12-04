@@ -1,0 +1,48 @@
+name: Rhubarb real speech pilot
+on:
+  pull_request:
+    branches: [main, phase7/motion-voice-lab]
+    paths:
+      - 'benchmarks/rhubarb/**'
+      - 'src/motion-lab/**'
+      - 'scripts/benchmark-rhubarb.mjs'
+      - 'test/rhubarb-benchmark.test.mjs'
+      - '.github/workflows/rhubarb-benchmark.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  pilot:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+      - run: node --test test/rhubarb-benchmark.test.mjs test/motion-lab.test.mjs
+      - name: Install audio tools
+        run: sudo apt-get update && sudo apt-get install -y ffmpeg unzip
+      - name: Fetch official pinned Rhubarb release
+        shell: bash
+        run: |
+          set -euo pipefail
+          archive="$RUNNER_TEMP/rhubarb.zip"
+          curl --fail --silent --show-error --location --proto '=https' --proto-redir '=https' --max-time 120 --max-filesize 150000000 --output "$archive" https://github.com/DanielSWolf/rhubarb-lip-sync/releases/download/v1.14.0/Rhubarb-Lip-Sync-1.14.0-Linux.zip
+          sha256sum "$archive"
+          unzip -q "$archive" -d "$RUNNER_TEMP/rhubarb"
+          binary="$(find "$RUNNER_TEMP/rhubarb" -type f -name rhubarb -print -quit)"
+          test -n "$binary"
+          chmod +x "$binary"
+          "$binary" --version
+          echo "RHUBARB_PATH=$binary" >> "$GITHUB_ENV"
+      - name: Run real Dari and Pashto recognition
+        run: node scripts/benchmark-rhubarb.mjs
+      - uses: actions/upload-artifact@v4
+        with:
+          name: rhubarb-pilot-report
+          path: out/rhubarb-benchmark/report.json
+          if-no-files-found: error
+          retention-days: 7
