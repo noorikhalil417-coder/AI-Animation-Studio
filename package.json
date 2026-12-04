@@ -1,6 +1,6 @@
 {
   "name": "ai-animation-studio",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "private": true,
   "type": "module",
   "engines": {
@@ -13,12 +13,17 @@
     "render:smoke": "remotion render src/index.jsx StudioSmoke out/smoke.mp4 --codec=h264 --concurrency=2",
     "verify:smoke": "node scripts/verify-video.mjs",
     "render:character": "remotion render src/index.jsx CharacterDemo out/character.mp4 --codec=h264 --concurrency=2",
-    "verify:character": "node scripts/verify-character.mjs"
+    "verify:character": "node scripts/verify-character.mjs",
+    "render:three": "remotion render src/index.jsx Teacher3D out/teacher3d.mp4 --codec=h264 --gl=swangle --concurrency=1",
+    "verify:three": "node scripts/verify-three.mjs"
   },
   "dependencies": {
     "@remotion/cli": "4.0.545",
     "remotion": "4.0.545",
     "react": "19.2.0",
-    "react-dom": "19.2.0"
+    "react-dom": "19.2.0",
+    "three": "0.180.0",
+    "@react-three/fiber": "9.4.0",
+    "@remotion/three": "4.0.545"
   }
 }

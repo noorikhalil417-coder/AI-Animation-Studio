@@ -31,3 +31,12 @@ npm run render:character -- --props=/absolute/path/to/props.json
 The CI character clip uses a generated test tone and checks H.264, 1080x1920, 60 FPS, 360 frames, AAC audio and complete decoding. It does not prove natural speech synchronization.
 
 Before merging, review and commit the lockfile produced by CI, audit dependencies and verify Phase 3 renders. Subsequent installs should use npm ci. No deployment or plugin registration. Review intended-use Remotion licensing: https://www.remotion.dev/docs/license/pricing
+
+## Phase 4 — experimental Three.js engine
+Adds an original procedural 3D teacher built from geometric meshes (not an imported photorealistic character), classroom, lighting, shadows, frame-based motion and mouth cues. Uses ThreeCanvas with React Three Fiber and matching Remotion package versions. The small scene translation is a simulated camera push, not a fully animated camera rig. No automatic lip sync or image-to-3D conversion.
+
+```sh
+npm run render:three -- --props=/absolute/path/to/props.json
+```
+
+CI renders 6 seconds at 1080x1920, 60 FPS using software WebGL (swangle), tests decoding, audio and sampled frame changes. GPU performance and visual quality remain to be tested. The lockfile and dependency audit remain release gates. Phase 2 and 3 passed CI; Phase 4 is a new draft.
