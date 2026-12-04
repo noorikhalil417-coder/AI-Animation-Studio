@@ -1,0 +1,41 @@
+name: Motion and Voice Lab
+on:
+  pull_request:
+    branches: [main, phase6/rigged-character-library]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  motion:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+      - run: npm install --no-audit --no-fund
+      - run: sudo apt-get update && sudo apt-get install -y ffmpeg
+      - run: npm run studio:fixtures
+      - run: npm test
+      - name: Synthetic timing fixture (not speech)
+        run: |
+          mkdir -p public/private
+          ffmpeg -v error -f lavfi -i sine=frequency=440:sample_rate=48000:duration=6 -af volume=0.1 public/private/lab.wav
+          sha256sum public/private/lab.wav > /tmp/audio.sha
+          printf '%s' '{"metadata":{"duration":6},"mouthCues":[{"start":0,"end":0.45,"value":"X"},{"start":0.45,"end":0.8,"value":"A"},{"start":0.8,"end":1.2,"value":"D"},{"start":1.2,"end":1.6,"value":"F"},{"start":1.6,"end":1.9,"value":"G"},{"start":1.9,"end":2.5,"value":"X"},{"start":2.5,"end":2.9,"value":"B"},{"start":2.9,"end":3.3,"value":"H"},{"start":3.3,"end":3.8,"value":"E"},{"start":3.8,"end":4.2,"value":"X"},{"start":4.2,"end":4.55,"value":"A"},{"start":4.55,"end":5.1,"value":"C"},{"start":5.1,"end":6,"value":"X"}]}' > /tmp/cues.json
+          printf '%s' '[{"start":0.45,"end":2,"kind":"explain","strength":0.85},{"start":2.5,"end":3.8,"kind":"emphasis","strength":0.75},{"start":4.15,"end":5.5,"kind":"point","strength":0.7}]' > /tmp/gestures.json
+          node scripts/prepare-voice.mjs private/lab.wav /tmp/cues.json prs /tmp/gestures.json > /tmp/motion-props.json
+      - run: npm run render:motion -- --props=/tmp/motion-props.json
+      - run: npm run verify:motion
+      - run: sha256sum -c /tmp/audio.sha
+      - uses: actions/upload-artifact@v4
+        with:
+          name: motion-lab
+          path: |
+            out/motion-lab.mp4
+            package-lock.json
+          if-no-files-found: error
+          retention-days: 7
