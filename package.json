@@ -1,6 +1,6 @@
 {
   "name": "ai-animation-studio",
-  "version": "0.5.0",
+  "version": "0.6.0",
   "private": true,
   "type": "module",
   "engines": {
@@ -19,7 +19,8 @@
     "studio:fixtures": "node scripts/create-model-fixtures.mjs",
     "studio:import": "node scripts/import-model.mjs",
     "render:model": "remotion render src/index.jsx ModelPreview out/model.mp4 --codec=h264 --gl=swangle --concurrency=1",
-    "verify:model": "node scripts/verify-model.mjs"
+    "verify:model": "node scripts/verify-model.mjs",
+    "studio:catalog": "node scripts/catalog.mjs"
   },
   "dependencies": {
     "@remotion/cli": "4.0.545",
