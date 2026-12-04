@@ -29,3 +29,10 @@ Character records store stable IDs, SHA-256 asset fingerprints and rights/proven
 5. Studio preview and export; visual quality and cost-per-minute approval before customer use.
 
 Run independent tests with Node 22: `node --test test/studio-preflight.test.mjs`.
+
+## Local model preview (phase 5b)
+Phase 4 render and Phase 5 preflight passed CI. This draft adds official Khronos gltf-validator (Apache-2.0), GLTFLoader and frame-based clip sampling. Only trusted, operator-approved assets in a local workspace: no public uploads, external resources, texture images, or extensions yet. Untextured materials, meshes and embedded animation clips are supported in the initial subset; full rig retargeting and morph mapping are not implemented. Studio is a local Remotion preview, not a customer-facing UI.
+
+After npm install, run npm run studio:fixtures before npm test or opening Studio. The original fixture is a CC0 geometric object, not a character. For local imports, supply an independently verified rights JSON (license, creator, source, evidence, commercialUseConfirmed and attribution if required) to npm run studio:import -- MODEL RIGHTS.json. Save the printed JSON as props and render with npm run render:model -- --props=/path/to/props.json. Do not expose the workspace publicly or commit private assets.
+
+CI checks both real binary GLB and embedded JSON glTF fixtures at 1080x1920, 60 FPS, plus validation and animation timing. No new paid service. Dependency lockfile, audit, textured model decoder isolation, visual inspection and actual rigged character tests remain release gates. The validator is a format check, not a security guarantee.

@@ -1,0 +1,39 @@
+name: GLB and glTF model preview
+on:
+  pull_request:
+    branches: [main, phase5/character-studio]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  preview:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+      - run: npm install --no-audit --no-fund
+      - run: sudo apt-get update && sudo apt-get install -y ffmpeg
+      - run: npm run studio:fixtures
+      - run: npm test
+      - name: Render GLB
+        run: npm run render:model
+      - run: npm run verify:model
+      - name: Render embedded glTF
+        run: |
+          printf '%s' '{"modelFile":"private/models/demo.gltf","animationIndex":0}' > /tmp/gltf-props.json
+          npx --no-install remotion render src/index.jsx ModelPreview out/model-gltf.mp4 --codec=h264 --gl=swangle --concurrency=1 --props=/tmp/gltf-props.json
+      - run: npm run verify:model -- out/model-gltf.mp4
+      - uses: actions/upload-artifact@v4
+        with:
+          name: model-preview
+          path: |
+            out/model.mp4
+            out/model-gltf.mp4
+            package-lock.json
+          if-no-files-found: error
+          retention-days: 7
