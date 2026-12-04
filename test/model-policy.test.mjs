@@ -1,0 +1,12 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {readFile} from 'node:fs/promises';
+import {validateModel} from '../src/studio/model-policy.mjs';
+import {modelPath,clipTime} from '../src/studio/model-path.mjs';
+const fixture=async ext=>readFile('public/private/models/demo.'+ext);
+test('valid original GLB and glTF, with animation',async()=>{for(const ext of ['glb','gltf']){const r=await validateModel('demo.'+ext,await fixture(ext));assert.deepEqual(r.animations,['Rotate']);assert.equal(r.meshes,1);}});
+test('reject invalid schema despite passing basic metadata',async()=>{await assert.rejects(validateModel('bad.gltf',Buffer.from(JSON.stringify({asset:{version:'2.0'},meshes:[{}]}))),/validation failed/);});
+test('reject images and extensions until isolated decoder exists',async()=>{const doc=JSON.parse(await fixture('gltf'));await assert.rejects(validateModel('bad.gltf',Buffer.from(JSON.stringify({...doc,images:[{uri:'data:image/png;base64,YQ=='}]}))),/Texture/);await assert.rejects(validateModel('bad.gltf',Buffer.from(JSON.stringify({...doc,extensionsUsed:['KHR_materials_unlit']}))),/Extensions/);});
+test('reject geometry budget violation before loader',async()=>{const doc=JSON.parse(await fixture('gltf'));doc.accessors[0].count=300001;await assert.rejects(validateModel('bad.gltf',Buffer.from(JSON.stringify(doc))),/budget/);});
+test('allow only fixed private model paths',()=>{assert.equal(modelPath('private/models/demo.glb'),'private/models/demo.glb');for(const p of ['https://x/a.glb','private/models/../a.glb','private/models/%2e%2e.glb','private/models/demo.svg'])assert.throws(()=>modelPath(p));});
+test('deterministic clip sampling and looping',()=>{assert.equal(clipTime(90,60,2),1.5);assert.equal(clipTime(120,60,2),0);assert.equal(clipTime(90,60,2),1.5);assert.throws(()=>clipTime(0,60,0));});
